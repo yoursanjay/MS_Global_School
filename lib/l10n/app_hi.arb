@@ -1,0 +1,87 @@
+{
+  "@@locale": "hi",
+  "selectPreferredLanguage": "अपनी पसंदीदा भाषा चुनें",
+  "schoolPoster": "स्कूल पोस्टर",
+  "continueText": "जारी रखें",
+  "cancel": "रद्द करें",
+  "delete": "हटाएं",
+  "yes": "हाँ",
+  "no": "नहीं",
+  "changeLanguageTo": "भाषा {language} में बदलें?",
+  "ok": "ठीक है",
+  "retry": "पुनः प्रयास करें",
+  "loading": "लोड हो रहा है...",
+  "noDataAvailable": "कोई डेटा उपलब्ध नहीं है",
+  "noNewsAvailable": "कोई समाचार उपलब्ध नहीं है",
+  "somethingWentWrong": "कुछ गलत हो गया",
+  "pleaseTryAgain": "कृपया पुनः प्रयास करें",
+  "requiredField": "यह फ़ील्ड आवश्यक है",
+  "invalidEmail": "अमान्य ईमेल",
+  "passwordRequired": "पासवर्ड आवश्यक है",
+  "areYouSure": "क्या आप सुनिश्चित हैं?",
+  "deleteQuestion": "क्या आप इसे हटाना चाहते हैं?",
+  "home": "होम",
+  "school": "स्कूल",
+  "dashboard": "एक्सप्लोर",
+  "support": "सहायता",
+  "login": "लॉग इन",
+  "logout": "लॉग आउट",
+  "user": "उपयोगकर्ता",
+  "help": "मदद",
+  "quickMenu": "त्वरित मेनू",
+  "username": "उपयोगकर्ता नाम",
+  "marks": "अंक: {marks}",
+  "schoolName": "स्कूल का नाम",
+  "usernameOrEmail": "उपयोगकर्ता नाम या ईमेल",
+  "password": "पासवर्ड",
+  "forgotPassword": "पासवर्ड भूल गए?",
+  "signingIn": "साइन इन हो रहा है...",
+  "signIn": "साइन इन",
+  "register": "पंजीकरण करें",
+  "accountRegisterPrompt": "खाता नहीं है? पंजीकरण करें",
+  "registrationInfo": "पंजीकरण की जानकारी के लिए अपने स्कूल से संपर्क करें",
+  "invalidUserRole": "अमान्य उपयोगकर्ता भूमिका",
+  "invalidCredentials": "अमान्य उपयोगकर्ता नाम या पासवर्ड",
+  "connectionError": "कनेक्शन त्रुटि। कृपया अपना इंटरनेट जांचें और पुनः प्रयास करें।",
+  "updateUserProfile": "उपयोगकर्ता प्रोफ़ाइल\nअपडेट करें",
+  "changePassword": "पासवर्ड\nबदलें"
+  ,"welcome": "स्वागत है {name}"
+  ,"quickAccess": "त्वरित पहुँच"
+  ,"quickAccessDescription": "अक्सर उपयोग की जाने वाली सुविधाओं तक तुरंत पहुँचें"
+  ,"messages": "संदेश"
+  ,"calendar": "कैलेंडर"
+  ,"dashboardSummary": "डैशबोर्ड सारांश"
+  ,"writeMessage": "संदेश लिखें"
+  ,"pta": "अभिभावक शिक्षक संघ"
+  ,"groupsClassBus": "समूह/कक्षा बस"
+  ,"checkApprove": "जांच और अनुमोदन"
+  ,"trackUniRoute": "UNI मार्ग 42 ट्रैक करें"
+  ,"track57": "57 ट्रैक करें"
+  ,"track": "ट्रैक करें"
+  ,"knowYourSchool": "अपने स्कूल को जानें"
+  ,"website": "वेबसाइट"
+  ,"schoolHandbook": "स्कूल पुस्तिका"
+  ,"eventsCalendar": "कार्यक्रम कैलेंडर"
+  ,"schoolResources": "स्कूल संसाधन"
+  ,"newsletter": "समाचार पत्रिका"
+  ,"announcement": "घोषणा"
+  ,"demography": "जनसांख्यिकी"
+  ,"facebook": "Facebook"
+  ,"youtube": "YouTube"
+  ,"whatsapp": "WhatsApp"
+  ,"instagram": "Instagram"
+  ,"library": "पुस्तकालय"
+  ,"otherMenu": "अन्य\nमेनू"
+  ,"listStudents": "छात्रों की\nसूची"
+  ,"listTeachers": "शिक्षकों की\nसूची"
+  ,"listClasses": "कक्षाओं की\nसूची"
+  ,"listOtherGroups": "अन्य समूहों की\nसूची"
+  ,"write": "लिखें"
+  ,"schoolNews": "स्कूल\nसमाचार"
+  ,"medicalEventList": "चिकित्सा कार्यक्रम\nसूची"
+  ,"trackBusGps": "बस GPS\nट्रैक करें"
+  ,"employeeAttendance": "कर्मचारी\nउपस्थिति"
+  ,"employeeLeaveApproval": "कर्मचारी अवकाश\nअनुमोदन"
+  ,"oneOnOne": "व्यक्तिगत\nबैठक"
+  ,"schoolNameValue": "M.S Global School"
+}

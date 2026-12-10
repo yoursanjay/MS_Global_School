@@ -1,0 +1,87 @@
+{
+  "@@locale": "ta",
+  "selectPreferredLanguage": "உங்களுக்கு விருப்பமான மொழியைத் தேர்ந்தெடுக்கவும்",
+  "schoolPoster": "பள்ளி சுவரொட்டி",
+  "continueText": "தொடரவும்",
+  "cancel": "ரத்து செய்",
+  "delete": "நீக்கு",
+  "yes": "ஆம்",
+  "no": "இல்லை",
+  "changeLanguageTo": "மொழியை {language}க்கு மாற்றவா?",
+  "ok": "சரி",
+  "retry": "மீண்டும் முயற்சி",
+  "loading": "ஏற்றுகிறது...",
+  "noDataAvailable": "தரவு எதுவும் இல்லை",
+  "noNewsAvailable": "செய்திகள் எதுவும் இல்லை",
+  "somethingWentWrong": "ஏதோ தவறு ஏற்பட்டது",
+  "pleaseTryAgain": "மீண்டும் முயற்சி செய்யவும்",
+  "requiredField": "இந்தப் புலம் தேவை",
+  "invalidEmail": "தவறான மின்னஞ்சல்",
+  "passwordRequired": "கடவுச்சொல் தேவை",
+  "areYouSure": "நிச்சயமாகவா?",
+  "deleteQuestion": "இதை நீக்க வேண்டுமா?",
+  "home": "முகப்பு",
+  "school": "பள்ளி",
+  "dashboard": "ஆராய்க",
+  "support": "ஆதரவு",
+  "login": "உள்நுழை",
+  "logout": "வெளியேறு",
+  "user": "பயனர்",
+  "help": "உதவி",
+  "quickMenu": "விரைவு மெனு",
+  "username": "பயனர் பெயர்",
+  "marks": "மதிப்பெண்கள்: {marks}",
+  "schoolName": "பள்ளி பெயர்",
+  "usernameOrEmail": "பயனர் பெயர் அல்லது மின்னஞ்சல்",
+  "password": "கடவுச்சொல்",
+  "forgotPassword": "கடவுச்சொல்லை மறந்துவிட்டீர்களா?",
+  "signingIn": "உள்நுழைகிறது...",
+  "signIn": "உள்நுழை",
+  "register": "பதிவு செய்க",
+  "accountRegisterPrompt": "கணக்கு இல்லையா? பதிவு செய்க",
+  "registrationInfo": "பதிவு பற்றிய தகவலுக்கு பள்ளியைத் தொடர்பு கொள்ளவும்",
+  "invalidUserRole": "தவறான பயனர் வகை",
+  "invalidCredentials": "தவறான பயனர் பெயர் அல்லது கடவுச்சொல்",
+  "connectionError": "இணைப்பு பிழை. உங்கள் இணையத்தைச் சரிபார்த்து மீண்டும் முயற்சி செய்யவும்.",
+  "updateUserProfile": "பயனர் சுயவிவரத்தை\nபுதுப்பிக்கவும்",
+  "changePassword": "கடவுச்சொல்லை\nமாற்றவும்"
+  ,"welcome": "வரவேற்கிறோம் {name}"
+  ,"quickAccess": "விரைவு அணுகல்"
+  ,"quickAccessDescription": "அடிக்கடி பயன்படுத்தும் அம்சங்களை விரைவாக அணுகவும்"
+  ,"messages": "செய்திகள்"
+  ,"calendar": "நாட்காட்டி"
+  ,"dashboardSummary": "டாஷ்போர்டு சுருக்கம்"
+  ,"writeMessage": "செய்தி எழுதவும்"
+  ,"pta": "பெற்றோர் ஆசிரியர் சங்கம்"
+  ,"groupsClassBus": "குழுக்கள்/வகுப்பு பேருந்து"
+  ,"checkApprove": "சரிபார்த்து ஒப்புதல்"
+  ,"trackUniRoute": "UNI வழித்தடம் 42"
+  ,"track57": "57-ஐ கண்காணிக்கவும்"
+  ,"track": "கண்காணிக்கவும்"
+  ,"knowYourSchool": "உங்கள் பள்ளியை அறியவும்"
+  ,"website": "இணையதளம்"
+  ,"schoolHandbook": "பள்ளி கையேடு"
+  ,"eventsCalendar": "நிகழ்வுகள் நாட்காட்டி"
+  ,"schoolResources": "பள்ளி வளங்கள்"
+  ,"newsletter": "செய்திமடல்"
+  ,"announcement": "அறிவிப்பு"
+  ,"demography": "மக்கள்தொகை விவரம்"
+  ,"facebook": "Facebook"
+  ,"youtube": "YouTube"
+  ,"whatsapp": "WhatsApp"
+  ,"instagram": "Instagram"
+  ,"library": "நூலகம்"
+  ,"otherMenu": "பிற\nமெனு"
+  ,"listStudents": "மாணவர்களைப்\nபட்டியலிடு"
+  ,"listTeachers": "ஆசிரியர்களைப்\nபட்டியலிடு"
+  ,"listClasses": "வகுப்புகளைப்\nபட்டியலிடு"
+  ,"listOtherGroups": "பிற குழுக்களைப்\nபட்டியலிடு"
+  ,"write": "எழுது"
+  ,"schoolNews": "பள்ளி\nசெய்திகள்"
+  ,"medicalEventList": "மருத்துவ நிகழ்வு\nபட்டியல்"
+  ,"trackBusGps": "பேருந்து GPS-ஐ\nகண்காணி"
+  ,"employeeAttendance": "பணியாளர்\nவருகை"
+  ,"employeeLeaveApproval": "பணியாளர் விடுப்பு\nஒப்புதல்"
+  ,"oneOnOne": "தனிப்பட்ட\nசந்திப்பு"
+  ,"schoolNameValue": "M.S Global School"
+}

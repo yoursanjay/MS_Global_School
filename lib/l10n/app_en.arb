@@ -1,0 +1,92 @@
+{
+  "@@locale": "en",
+  "selectPreferredLanguage": "Select your preferred Language",
+  "schoolPoster": "School Poster",
+  "continueText": "Continue",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "yes": "Yes",
+  "no": "No",
+  "changeLanguageTo": "Change language to {language}?",
+  "ok": "OK",
+  "retry": "Retry",
+  "loading": "Loading...",
+  "noDataAvailable": "No Data available",
+  "noNewsAvailable": "No news available",
+  "somethingWentWrong": "Something went wrong",
+  "pleaseTryAgain": "Please try again",
+  "requiredField": "Required field",
+  "invalidEmail": "Invalid email",
+  "passwordRequired": "Password is required",
+  "areYouSure": "Are you sure?",
+  "deleteQuestion": "Are you sure you want to delete this?",
+  "home": "Home",
+  "school": "School",
+  "dashboard": "Explore",
+  "support": "Support",
+  "login": "Login",
+  "logout": "Logout",
+  "user": "User",
+  "help": "Help",
+  "quickMenu": "Quick Menu",
+  "username": "Username",
+  "marks": "Marks: {marks}",
+  "@marks": {
+    "placeholders": {
+      "marks": {}
+    }
+  },
+  "schoolName": "School name",
+  "usernameOrEmail": "Username or email",
+  "password": "Password",
+  "forgotPassword": "Forgot your password?",
+  "signingIn": "Signing in...",
+  "signIn": "Sign In",
+  "register": "Register",
+  "accountRegisterPrompt": "Don't have an account? Register",
+  "registrationInfo": "Contact our school to get information about registration",
+  "invalidUserRole": "Invalid user role",
+  "invalidCredentials": "Invalid username or password",
+  "connectionError": "Connection error. Please check your internet and try again.",
+  "updateUserProfile": "Update User\nProfile",
+  "changePassword": "Change\nPassword"
+  ,"welcome": "Welcome {name}"
+  ,"quickAccess": "Quick Access"
+  ,"quickAccessDescription": "Access frequently used features quickly"
+  ,"messages": "Messages"
+  ,"calendar": "Calendar"
+  ,"dashboardSummary": "Dashboard Summary"
+  ,"writeMessage": "Write Message"
+  ,"pta": "PTA"
+  ,"groupsClassBus": "Groups/Class Bus"
+  ,"checkApprove": "Check Approve"
+  ,"trackUniRoute": "Track UNI Route 42"
+  ,"track57": "Track 57"
+  ,"track": "Track"
+  ,"knowYourSchool": "Know your School"
+  ,"website": "Website"
+  ,"schoolHandbook": "School Handbook"
+  ,"eventsCalendar": "Events Calendar"
+  ,"schoolResources": "School Res."
+  ,"newsletter": "Newsletter"
+  ,"announcement": "Announcement"
+  ,"demography": "Demography"
+  ,"facebook": "Facebook"
+  ,"youtube": "YouTube"
+  ,"whatsapp": "WhatsApp"
+  ,"instagram": "Instagram"
+  ,"library": "Library"
+  ,"otherMenu": "Other\nMenu"
+  ,"listStudents": "List\nStudents"
+  ,"listTeachers": "List\nTeachers"
+  ,"listClasses": "List\nClasses"
+  ,"listOtherGroups": "List Other\nGroups"
+  ,"write": "Write"
+  ,"schoolNews": "School\nNews"
+  ,"medicalEventList": "Medical Event\nList"
+  ,"trackBusGps": "Track Bus\nGPS"
+  ,"employeeAttendance": "Employee\nAttendance"
+  ,"employeeLeaveApproval": "Emp Leave\nApproval"
+  ,"oneOnOne": "One on\nOne"
+  ,"schoolNameValue": "M.S Global School"
+}

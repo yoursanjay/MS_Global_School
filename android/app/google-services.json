@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "71192262792",
+    "project_id": "ms-global-school-6b39c",
+    "storage_bucket": "ms-global-school-6b39c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:71192262792:android:a60f53757fa1850968873d",
+        "android_client_info": {
+          "package_name": "com.msglobal.school"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAdpLwDbXx4za3bssB4tOe4VsYwJTbhiD0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

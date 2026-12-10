@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: school-backend-staging
+    env: node
+    region: oregon
+    plan: free
+    branch: master
+    autoDeployTrigger: commit
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    # Liveness must not depend on MongoDB. /ready remains the dependency check.
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ENABLE_DEMO_ACCOUNTS
+        value: "false"
+      - key: PORT
+        value: 10000
+      - key: MONGODB_DATABASE
+        value: ms_global_school
+      - key: RUN_STARTUP_MIGRATIONS
+        value: "false"
+      - key: PERFORMANCE_INSTRUMENTATION
+        value: "true"
+      - key: PERFORMANCE_INSTRUMENTATION_ENV
+        value: staging
+      # Set secret values through the Render service's Environment settings.
+      # Never put credentials in this file.
+      # Use a MongoDB user restricted to the ms_global_school database.
+      - key: MONGODB_URI
+        sync: false
+      - key: AUTH_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      # Configure only the authorized M.S Global School Firebase project and credentials.
+      - key: FIREBASE_PROJECT_ID
+        value: ms-global-school-6b39c
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
