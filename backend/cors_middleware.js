@@ -23,9 +23,10 @@ function parseAllowedOrigins(value = '') {
 }
 
 function validateProductionOrigins(origins) {
-  if (!Array.isArray(origins) || origins.length === 0) {
+  if (!Array.isArray(origins)) {
     throw new Error('CORS_ORIGINS must contain at least one production HTTPS origin.');
   }
+  if (origins.length === 0) return;
 
   for (const origin of origins) {
     let parsed;

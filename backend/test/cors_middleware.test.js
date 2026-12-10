@@ -99,15 +99,44 @@ test('rejects an unconfigured origin and logs only its origin and method', async
     assert.equal(response.headers['access-control-allow-origin'], undefined);
     assert.match(response.headers.vary, /Origin/i);
     assert.deepEqual(logEntries, [['https://untrusted.example.invalid', 'OPTIONS']]);
-  });
+  }, { allowDevelopmentOrigins: false });
 });
 
 test('production CORS origins must be explicit HTTPS origins without paths', () => {
   const { validateProductionOrigins } = require('../cors_middleware');
+  assert.doesNotThrow(() => validateProductionOrigins([]));
   assert.doesNotThrow(() => validateProductionOrigins(['https://school.example']));
-  assert.throws(() => validateProductionOrigins([]), /at least one production HTTPS origin/);
+  assert.throws(() => validateProductionOrigins(null), /at least one production HTTPS origin/);
+  assert.throws(() => validateProductionOrigins(['*']), /valid HTTPS origins/);
   assert.throws(() => validateProductionOrigins(['http://school.example']), /HTTPS origins/);
   assert.throws(() => validateProductionOrigins(['https://school.example/path']), /without paths or wildcards/);
+});
+
+test('production allows native requests without Origin when no origins are configured', async () => {
+  const { validateProductionOrigins } = require('../cors_middleware');
+  validateProductionOrigins([]);
+
+  await withServer([], undefined, async (baseUrl) => {
+    const response = await request(baseUrl, '/api/health', 'GET', {
+      Authorization: 'Bearer test-token',
+    });
+
+    assert.equal(response.statusCode, 200);
+    assert.equal(response.headers['access-control-allow-origin'], undefined);
+  }, { allowDevelopmentOrigins: false });
+});
+
+test('production rejects browser origins when no origins are configured', async () => {
+  const logEntries = [];
+  await withServer([], (...entry) => logEntries.push(entry), async (baseUrl) => {
+    const response = await request(baseUrl, '/api/health', 'GET', {
+      Origin: 'https://frontend.example.invalid',
+    });
+
+    assert.equal(response.statusCode, 403);
+    assert.equal(response.headers['access-control-allow-origin'], undefined);
+    assert.deepEqual(logEntries, [['https://frontend.example.invalid', 'GET']]);
+  }, { allowDevelopmentOrigins: false });
 });
 
 test('production CORS does not allow development localhost origins', async () => {
