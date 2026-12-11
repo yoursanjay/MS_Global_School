@@ -13,18 +13,23 @@ import 'services/school_config_service.dart';
 import 'services/splash_config_service.dart';
 import 'services/user_menu_state.dart';
 import 'theme/app_theme.dart';
+import 'widgets/mandatory_password_change_gate.dart';
 
-class _QuillLocalizationsDelegate extends LocalizationsDelegate<FlutterQuillLocalizations> {
+class _QuillLocalizationsDelegate
+    extends LocalizationsDelegate<FlutterQuillLocalizations> {
   const _QuillLocalizationsDelegate();
 
   @override
   Future<FlutterQuillLocalizations> load(Locale locale) {
-    final quillLocale = locale.languageCode == 'ta' ? const Locale('en') : locale;
+    final quillLocale = locale.languageCode == 'ta'
+        ? const Locale('en')
+        : locale;
     return FlutterQuillLocalizations.delegate.load(quillLocale);
   }
 
   @override
-  bool isSupported(Locale locale) => const {'en', 'hi', 'ta'}.contains(locale.languageCode);
+  bool isSupported(Locale locale) =>
+      const {'en', 'hi', 'ta'}.contains(locale.languageCode);
 
   @override
   bool shouldReload(_QuillLocalizationsDelegate old) => false;
@@ -33,6 +38,9 @@ class _QuillLocalizationsDelegate extends LocalizationsDelegate<FlutterQuillLoca
 /// Root widget for M.S Global School.
 class SchoolApp extends StatelessWidget {
   const SchoolApp({super.key});
+
+  static final GlobalKey<NavigatorState> _navigatorKey =
+      GlobalKey<NavigatorState>();
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +53,7 @@ class SchoolApp extends StatelessWidget {
       ],
       child: Consumer<AppState>(
         builder: (context, appState, child) => MaterialApp(
+          navigatorKey: _navigatorKey,
           debugShowCheckedModeBanner: false,
           title: 'M.S Global School',
           theme: AppTheme.light,
@@ -73,6 +82,20 @@ class SchoolApp extends StatelessWidget {
           },
           onGenerateRoute: AppRouter.onGenerateRoute,
           navigatorObservers: [appRouteObserver],
+          builder: (context, navigator) => MandatoryPasswordChangeGate(
+            child: navigator ?? const SizedBox.shrink(),
+            onPasswordChanged: () {
+              final dashboard = AppRoutes.dashboardForRole(
+                appState.currentUserRole,
+              );
+              if (dashboard != null) {
+                _navigatorKey.currentState?.pushNamedAndRemoveUntil(
+                  dashboard,
+                  (route) => false,
+                );
+              }
+            },
+          ),
         ),
       ),
     );

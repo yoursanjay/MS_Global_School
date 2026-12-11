@@ -6,33 +6,49 @@ import 'package:school_app/services/main_page_info_repository.dart';
 
 void main() {
   group('ApiConfig', () {
-    test('does not configure an old custom backend by default', () {
-      expect(ApiConfig.baseUrl, isEmpty);
+    test('configures the production HTTPS backend URL', () {
+      expect(ApiConfig.baseUrl, 'https://ms-global-school.onrender.com');
       expect(
         () => ApiConfig.requestUri(ApiConfig.baseUrl, '/api/mainpage-info'),
-        throwsA(
-          isA<BackendUnavailableException>().having(
-            (error) => error.toString(),
-            'message',
-            'This service will be available soon.',
-          ),
-        ),
+        returnsNormally,
+      );
+      expect(
+        ApiConfig.requestUri(ApiConfig.baseUrl, '/api/mainpage-info'),
+        Uri.parse('https://ms-global-school.onrender.com/api/mainpage-info'),
+      );
+      expect(
+        ApiConfig.isDisabledBackendUrl('http://ms-global-school.onrender.com'),
+        isTrue,
+      );
+      expect(
+        ApiConfig.isDisabledBackendUrl('https://other-service.onrender.com'),
+        isTrue,
+      );
+      expect(
+        () => ApiConfig.requestUri('http://localhost:3001', '/api/health'),
+        throwsA(isA<BackendUnavailableException>()),
       );
     });
 
-    test('does not resolve old backend resource URLs', () {
-      expect(ApiConfig.normalizeResourceUrl('/api/images/poster'), isEmpty);
-      expect(
-        ApiConfig.normalizeResourceUrl(
-          'https://school-app-1uep.onrender.com/api/images/poster',
-        ),
-        isEmpty,
-      );
-      expect(
-        ApiConfig.normalizeResourceUrl('https://cdn.example.com/poster.jpg'),
-        'https://cdn.example.com/poster.jpg',
-      );
-    });
+    test(
+      'resolves resources to the production backend and rejects old backend URLs',
+      () {
+        expect(
+          ApiConfig.normalizeResourceUrl('/api/images/poster'),
+          'https://ms-global-school.onrender.com/api/images/poster',
+        );
+        expect(
+          ApiConfig.normalizeResourceUrl(
+            'https://school-app-1uep.onrender.com/api/images/poster',
+          ),
+          isEmpty,
+        );
+        expect(
+          ApiConfig.normalizeResourceUrl('https://cdn.example.com/poster.jpg'),
+          'https://cdn.example.com/poster.jpg',
+        );
+      },
+    );
 
     test('preserves raw Base64 JPEG values that begin with /9j/', () {
       const jpegBase64 = '/9j/AAECAwQFBgcICQ==';
@@ -50,6 +66,7 @@ void main() {
     test('does not send API requests when the backend is disabled', () async {
       var requestSent = false;
       final repository = MainPageInfoRepository(
+        baseUrl: '',
         client: MockClient((request) async {
           requestSent = true;
           return http.Response('{}', 200);

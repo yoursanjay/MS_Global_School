@@ -18,7 +18,9 @@ import '../../widgets/textfields/custom_text_field.dart';
 
 /// Login tab screen with username/password fields and sign-in/register actions.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.userService});
+
+  final UserService? userService;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -57,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final password = _passwordController.text.trim();
     setState(() => _isLoading = true);
     final appState = context.read<AppState>();
-    final svc = UserService();
+    final svc = widget.userService ?? UserService();
     svc
         .login(identifier: identifier, password: password)
         .then((user) async {
@@ -110,14 +112,18 @@ class _LoginScreenState extends State<LoginScreen> {
             if (backendToken == null || backendToken.isEmpty) {
               throw StateError('Backend authentication token was not issued.');
             }
+            final mustChangePassword =
+                user.mustChangePassword ||
+                authorization['mustChangePassword'] == true;
             await appState.setAuthenticatedUser(
               userId: user.userId,
-              email: user.email,
+              email: authEmail,
               role: role,
               token: backendToken,
+              mustChangePassword: mustChangePassword,
             );
 
-            if (!mounted) return;
+            if (!mounted || mustChangePassword) return;
             final navigator = Navigator.of(context);
 
             if (role == 'student') {
@@ -197,7 +203,10 @@ class _LoginScreenState extends State<LoginScreen> {
           );
         }
 
-        await _authorizeAuthenticatedUser(user);
+        await _authorizeAuthenticatedUser(
+          user,
+          widget.userService ?? UserService(),
+        );
         return;
       }
 
@@ -222,7 +231,10 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
 
-      await _authorizeAuthenticatedUser(user);
+      await _authorizeAuthenticatedUser(
+        user,
+        widget.userService ?? UserService(),
+      );
     } on FirebaseAuthException catch (e, stackTrace) {
       debugPrint('Firebase Auth Error: code=${e.code}');
       debugPrint('Firebase Auth Message: ${e.message}');
@@ -249,7 +261,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _authorizeAuthenticatedUser(User user) async {
+  Future<void> _authorizeAuthenticatedUser(
+    User user,
+    UserService userService,
+  ) async {
     final email = user.email?.trim();
     if (email == null || email.isEmpty) {
       throw FirebaseAuthException(
@@ -260,7 +275,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final appState = context.read<AppState>();
     final firebaseIdToken = await user.getIdToken();
-    final authorization = await UserService().checkEmailAuthorization(
+    final authorization = await userService.checkEmailAuthorization(
       email: email,
       firebaseIdToken: firebaseIdToken,
     );
@@ -291,14 +306,16 @@ class _LoginScreenState extends State<LoginScreen> {
     if (backendToken == null || backendToken.isEmpty) {
       throw StateError('Backend authentication token was not issued.');
     }
+    final mustChangePassword = authorization['mustChangePassword'] == true;
     await appState.setAuthenticatedUser(
       userId: user.uid,
       email: email,
       role: role,
       token: backendToken,
+      mustChangePassword: mustChangePassword,
     );
 
-    if (!mounted) return;
+    if (!mounted || mustChangePassword) return;
     final destination = AppRoutes.dashboardForRole(role);
     if (destination == null) {
       throw StateError('Unsupported role passed login validation.');

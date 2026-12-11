@@ -10,6 +10,40 @@ function canonicalRole(value) {
   return role;
 }
 
+function authVersionFor(user) {
+  const version = user?.authVersion;
+  return Number.isSafeInteger(version) && version >= 0 ? version : 0;
+}
+
+function hasCurrentAuthVersion(payload, user) {
+  if (!payload || !Object.prototype.hasOwnProperty.call(payload, 'authVersion')) {
+    return authVersionFor(user) === 0;
+  }
+  return Number.isSafeInteger(payload.authVersion) &&
+    payload.authVersion === authVersionFor(user);
+}
+
+function createAuthTokenPayload(user, role = user?.role) {
+  return {
+    userId: String(user.userId || user.userID || ''),
+    role: canonicalRole(role),
+    authVersion: authVersionFor(user),
+    exp: Math.floor(Date.now() / 1000) + (8 * 60 * 60),
+  };
+}
+
+function isPendingPasswordUpdateRequest(req) {
+  const body = req.body;
+  return req.baseUrl === '/api/users' &&
+    req.method === 'PUT' &&
+    /^\/[^/]+$/.test(req.path) &&
+    body && typeof body === 'object' && !Array.isArray(body) &&
+    Object.keys(body).length === 2 &&
+    Object.keys(body).every((key) => ['password', 'currentPassword'].includes(key)) &&
+    typeof body.password === 'string' &&
+    typeof body.currentPassword === 'string';
+}
+
 function signAuthPayload(payload, secret) {
   if (typeof secret !== 'string' || secret.length < 32) {
     throw new Error('AUTH_SECRET must contain at least 32 characters.');
@@ -104,10 +138,27 @@ function createAuthenticate({ secret, loadUser }) {
         return res.status(401).json({ message: 'Authentication required.' });
       }
 
+      if (!hasCurrentAuthVersion(payload, user)) {
+        console.warn(
+          `Authentication rejected for ${req.method} ${req.path}: stale bearer token.`,
+        );
+        return res.status(401).json({ message: 'Authentication required.' });
+      }
+
+      const mustChangePassword = user.mustChangePassword === true;
+      if (mustChangePassword && !isPendingPasswordUpdateRequest(req)) {
+        return res.status(403).json({
+          code: 'PASSWORD_CHANGE_REQUIRED',
+          message: 'A password change is required before accessing this resource.',
+        });
+      }
+
       req.auth = {
         userId: String(user.userId || user.userID),
         email: String(user.email || user.emailAddress || user.userEmail || ''),
         role: acceptedRole,
+        mustChangePassword,
+        authVersion: authVersionFor(user),
       };
       return next();
     } catch (error) {
@@ -131,6 +182,7 @@ function safeUser(user) {
     email: user.email || user.emailAddress || user.userEmail ||
       user.adminEmail || user.staffEmail || user.studentEmail || '',
     role: canonicalRole(user.role || 'student'),
+    mustChangePassword: user.mustChangePassword === true,
   };
 }
 
@@ -193,6 +245,7 @@ function createUserManagementRouter({ express, authenticate, repository, bcrypt 
         email,
         password: await bcrypt.hash(body.password, 10),
         role: canonicalRole,
+        mustChangePassword: false,
         createdAt: new Date().toISOString(),
       });
       return res.status(201).json(safeUser(user));
@@ -220,6 +273,46 @@ function createUserManagementRouter({ express, authenticate, repository, bcrypt 
     }
   });
 
+  router.patch('/:id/password-change-required', requireAdmin, async (req, res, next) => {
+    try {
+      const id = req.params.id;
+      const body = req.body || {};
+      if (!id || id.length > 128) {
+        return res.status(422).json({ message: 'Invalid user ID.' });
+      }
+      if (Object.keys(body).length !== 1 ||
+          typeof body.mustChangePassword !== 'boolean') {
+        return res.status(422).json({
+          message: 'A boolean mustChangePassword value is required.',
+        });
+      }
+
+      const found = await repository.findById(id);
+      if (!found) return res.status(404).json({ message: 'User not found.' });
+      if (found.legacy) {
+        return res.status(409).json({ message: 'Legacy user credentials are read-only.' });
+      }
+
+      const role = canonicalRole(found.credential.role || '');
+      if (!['student', 'staff'].includes(role)) {
+        return res.status(422).json({
+          message: 'Password-change requirement is supported only for student and staff accounts.',
+        });
+      }
+
+      const updated = await repository.update(found, {
+        mustChangePassword: body.mustChangePassword,
+        ...((body.mustChangePassword ||
+            found.credential.mustChangePassword === true) && {
+          authVersion: authVersionFor(found.credential) + 1,
+        }),
+      });
+      return res.json(safeUser(updated));
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.put('/:id', async (req, res, next) => {
     try {
       const id = req.params.id;
@@ -241,6 +334,19 @@ function createUserManagementRouter({ express, authenticate, repository, bcrypt 
       const existing = found.credential;
       const isAdmin = req.auth.role === 'admin';
       const isSelf = String(existing.userId || existing.userID || '') === req.auth.userId;
+      const pendingPasswordChange = req.auth.mustChangePassword === true ||
+        (isSelf && existing.mustChangePassword === true);
+      if (pendingPasswordChange && (
+        !isSelf ||
+        !hasCurrentAuthVersion(req.auth, existing) ||
+        !Object.prototype.hasOwnProperty.call(body, 'password') ||
+        Object.keys(body).some((key) => !['password', 'currentPassword'].includes(key))
+      )) {
+        return res.status(403).json({
+          code: 'PASSWORD_CHANGE_REQUIRED',
+          message: 'Only your own password can be changed while this requirement is active.',
+        });
+      }
       if (!isAdmin && !isSelf) {
         return res.status(403).json({ message: 'You may only update your own account.' });
       }
@@ -259,13 +365,15 @@ function createUserManagementRouter({ express, authenticate, repository, bcrypt 
         if (!validPassword(body.password)) {
           return res.status(422).json({ message: 'Password must be between 8 and 128 characters.' });
         }
-        if (!isAdmin) {
+        if (!isAdmin || pendingPasswordChange) {
           if (typeof body.currentPassword !== 'string' || !body.currentPassword ||
               !existing.password || !await bcrypt.compare(body.currentPassword, existing.password)) {
             return res.status(403).json({ message: 'Current password is required to change your password.' });
           }
         }
         updates.password = await bcrypt.hash(body.password, 10);
+        updates.authVersion = authVersionFor(existing) + 1;
+        if (pendingPasswordChange) updates.mustChangePassword = false;
       } else if (Object.prototype.hasOwnProperty.call(body, 'currentPassword')) {
         return res.status(422).json({ message: 'Current password is only accepted with a password change.' });
       }
@@ -322,8 +430,11 @@ function createUserManagementRouter({ express, authenticate, repository, bcrypt 
 }
 
 module.exports = {
+  authVersionFor,
   createAuthenticate,
+  createAuthTokenPayload,
   createUserManagementRouter,
+  hasCurrentAuthVersion,
   requireAdmin,
   signAuthPayload,
   verifyAuthToken,

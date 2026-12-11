@@ -203,6 +203,34 @@ class UserService {
     return User.fromJson(payload);
   }
 
+  Future<User> setPasswordChangeRequired(
+    String id, {
+    required bool mustChangePassword,
+  }) async {
+    final resp = await http
+        .patch(
+          _uri(
+            '/api/users/${Uri.encodeComponent(id)}/password-change-required',
+          ),
+          headers: await AuthHeaders.requiredJson(),
+          body: jsonEncode({'mustChangePassword': mustChangePassword}),
+        )
+        .timeout(const Duration(seconds: 15));
+    if (resp.statusCode != 200) {
+      throw Exception(
+        'Failed to update password-change requirement: ${resp.body}',
+      );
+    }
+
+    final payload = jsonDecode(resp.body) as Map<String, dynamic>;
+    if (payload['mustChangePassword'] is! bool) {
+      throw const FormatException(
+        'Password-change requirement response is invalid.',
+      );
+    }
+    return User.fromJson(payload);
+  }
+
   Future<User> updateUser(
     String id, {
     String? email,

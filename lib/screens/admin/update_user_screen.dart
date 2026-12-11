@@ -8,19 +8,22 @@ import '../../models/user.dart';
 
 class UpdateUserScreen extends StatefulWidget {
   final String userId;
+  final UserService? userService;
 
-  const UpdateUserScreen({super.key, required this.userId});
+  const UpdateUserScreen({super.key, required this.userId, this.userService});
 
   @override
   State<UpdateUserScreen> createState() => _UpdateUserScreenState();
 }
 
 class _UpdateUserScreenState extends State<UpdateUserScreen> {
-  final UserService _userService = UserService();
+  late final UserService _userService;
   User? _user;
   bool _isLoading = false;
   bool _isSaving = false;
   bool _isDeleting = false;
+  bool _isUpdatingPasswordRequirement = false;
+  bool _mustChangePassword = false;
   bool _isSuperAdmin = false;
   bool _canRead = true;
   bool _canWrite = true;
@@ -34,6 +37,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
   @override
   void initState() {
     super.initState();
+    _userService = widget.userService ?? UserService();
     _loadUser();
   }
 
@@ -43,6 +47,7 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
       final u = await _userService.getUserById(widget.userId);
       setState(() {
         _user = u;
+        _mustChangePassword = u.mustChangePassword;
         _emailController.text = u.email;
         _isSuperAdmin = u.role.toLowerCase() == 'superadmin';
       });
@@ -117,6 +122,58 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
       if (mounted) _showError('Something went wrong! ${e.toString()}');
     } finally {
       setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _setPasswordChangeRequired(bool value) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Confirm password requirement'),
+        content: Text(
+          value
+              ? 'This user will need to change their password before continuing. Continue?'
+              : 'This user will no longer be required to change their password. Continue?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Confirm'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _isUpdatingPasswordRequirement = true);
+    try {
+      final updated = await _userService.setPasswordChangeRequired(
+        widget.userId,
+        mustChangePassword: value,
+      );
+      if (!mounted) return;
+      setState(() => _mustChangePassword = updated.mustChangePassword);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            updated.mustChangePassword
+                ? 'Password change required at next sign-in.'
+                : 'Password change requirement removed.',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        _showError(
+          'Unable to update password requirement: ${error.toString()}',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isUpdatingPasswordRequirement = false);
     }
   }
 
@@ -201,6 +258,25 @@ class _UpdateUserScreenState extends State<UpdateUserScreen> {
                               ),
                             ),
                           ),
+                          if (const {'student', 'staff'}.contains(
+                            (_user?.role ?? '').toLowerCase(),
+                          )) ...[
+                            const SizedBox(height: 18),
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: const Text('Force reset of Password'),
+                              subtitle: const Text(
+                                'Require a password change before the user can continue.',
+                              ),
+                              value: _mustChangePassword,
+                              onChanged:
+                                  (_isSaving ||
+                                      _isDeleting ||
+                                      _isUpdatingPasswordRequirement)
+                                  ? null
+                                  : _setPasswordChangeRequired,
+                            ),
+                          ],
                           if ((_user?.role ?? '').toLowerCase() == 'admin' ||
                               (_user?.role ?? '').toLowerCase() ==
                                   'superadmin') ...[

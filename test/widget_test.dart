@@ -22,6 +22,7 @@ import 'package:school_app/models/management_member.dart';
 import 'package:school_app/models/news_item.dart';
 import 'package:school_app/models/staff_handbook.dart';
 import 'package:school_app/models/topper_entry.dart';
+import 'package:school_app/models/user.dart';
 import 'package:school_app/routes/app_routes.dart';
 import 'package:school_app/screens/achievements/achievements_screen.dart';
 import 'package:school_app/screens/admin/group_info_edit_page.dart';
@@ -29,6 +30,7 @@ import 'package:school_app/screens/admin/admin_create_id_screen.dart';
 import 'package:school_app/screens/admin/grade_content_management_screen.dart';
 import 'package:school_app/screens/admin/school_content_management.dart';
 import 'package:school_app/screens/admin/student_management_page.dart';
+import 'package:school_app/screens/admin/update_user_screen.dart';
 import 'package:school_app/screens/home/home_screen.dart';
 import 'package:school_app/screens/login/create_account_screen.dart';
 import 'package:school_app/screens/login/forgot_password_screen.dart';
@@ -42,6 +44,7 @@ import 'package:school_app/services/main_page_info_repository.dart';
 import 'package:school_app/services/school_config_service.dart';
 import 'package:school_app/services/staff_handbook_service.dart';
 import 'package:school_app/services/student_service.dart';
+import 'package:school_app/services/user_service.dart';
 import 'package:school_app/theme/app_text_styles.dart';
 import 'package:school_app/widgets/appbar/custom_app_bar.dart';
 import 'package:school_app/widgets/cards/important_news_marquee.dart';
@@ -140,6 +143,33 @@ class _TestStudentService extends StudentService {
 
   @override
   Future<StudentRecord> createStudent(StudentRecord student) async => student;
+}
+
+class _PasswordRequirementTestUserService extends UserService {
+  _PasswordRequirementTestUserService({required this.role});
+
+  final String role;
+  bool mustChangePassword = false;
+  String? updatedUserId;
+
+  @override
+  Future<User> getUserById(String id) async => User(
+    id: id,
+    userId: 'fixture-user',
+    email: 'fixture@example.test',
+    role: role,
+    mustChangePassword: mustChangePassword,
+  );
+
+  @override
+  Future<User> setPasswordChangeRequired(
+    String id, {
+    required bool mustChangePassword,
+  }) async {
+    updatedUserId = id;
+    this.mustChangePassword = mustChangePassword;
+    return getUserById(id);
+  }
 }
 
 void main() {
@@ -540,25 +570,77 @@ void main() {
     expect(find.text('Main Screen'), findsOneWidget);
   });
 
-  testWidgets('AdminCreateIdScreen actions wrap on narrow browser widths', (
+  testWidgets(
+    'AdminCreateIdScreen keeps Add User within narrow browser width',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AdminCreateIdScreen(),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      final addUserButton = find.widgetWithText(ElevatedButton, 'Add User');
+      expect(addUserButton, findsOneWidget);
+      final buttonRect = tester.getRect(addUserButton);
+      expect(buttonRect.left, greaterThanOrEqualTo(0));
+      expect(buttonRect.right, lessThanOrEqualTo(320));
+      expect(find.text('Force reset of Password'), findsNothing);
+    },
+  );
+
+  testWidgets('student account password requirement uses the admin action', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(320, 640);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-
+    final userService = _PasswordRequirementTestUserService(role: 'student');
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: const AdminCreateIdScreen(),
+        home: UpdateUserScreen(userId: 'fixture-id', userService: userService),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    expect(tester.takeException(), isNull);
-    expect(find.text('Add User'), findsOneWidget);
     expect(find.text('Force reset of Password'), findsOneWidget);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isFalse,
+    );
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm password requirement'), findsOneWidget);
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+
+    expect(userService.updatedUserId, 'fixture-id');
+    expect(userService.mustChangePassword, isTrue);
+    expect(
+      tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+      isTrue,
+    );
+  });
+
+  testWidgets('admin accounts do not expose unsupported reset requirement', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: UpdateUserScreen(
+          userId: 'fixture-id',
+          userService: _PasswordRequirementTestUserService(role: 'admin'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Force reset of Password'), findsNothing);
   });
 
   testWidgets(
@@ -622,7 +704,13 @@ void main() {
       await tester.pumpWidget(
         _withSchoolConfig(
           const SchoolContentManagementScreen(),
-          config: _TestSchoolConfigService(),
+          config: _MainPageInfoResponseService({
+            'schoolContent': {
+              'founder': {'name': 'Founder', 'order': 1},
+              'secretary': {'name': 'Secretary', 'order': 2},
+              'headmaster': {'name': 'Headmaster', 'order': 3},
+            },
+          }),
         ),
       );
       await tester.pumpAndSettle();

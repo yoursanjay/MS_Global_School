@@ -1,7 +1,8 @@
 class ApiConfig {
   ApiConfig._();
 
-  static const baseUrl = '';
+  static const _productionBackendHost = 'ms-global-school.onrender.com';
+  static const baseUrl = 'https://ms-global-school.onrender.com';
   static const serviceUnavailableMessage =
       'This service will be available soon.';
 
@@ -9,7 +10,12 @@ class ApiConfig {
     final uri = Uri.tryParse(url.trim());
     if (uri == null) return false;
     final host = uri.host.toLowerCase();
-    return host == 'onrender.com' || host.endsWith('.onrender.com');
+    if (host == _productionBackendHost && uri.scheme == 'https') return false;
+    return host == 'localhost' ||
+        host == '127.0.0.1' ||
+        host == '::1' ||
+        host == 'onrender.com' ||
+        host.endsWith('.onrender.com');
   }
 
   static Uri requestUri(String baseUrl, String path) {

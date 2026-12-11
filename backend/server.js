@@ -15,7 +15,9 @@ const sharp = require('sharp');
 const { authorizeRequestRole, isRecordOwner } = require('./authorization');
 const {
   createAuthenticate,
+  createAuthTokenPayload,
   createUserManagementRouter,
+  hasCurrentAuthVersion,
   signAuthPayload: signAuthTokenPayload,
   verifyAuthToken: verifySignedAuthToken,
 } = require('./user_management');
@@ -216,6 +218,8 @@ const AUTHENTICATED_CREDENTIAL_PROJECTION = Object.freeze({
   email: 1,
   emailAddress: 1,
   userEmail: 1,
+  mustChangePassword: 1,
+  authVersion: 1,
 });
 
 async function findCredentialForAuthentication(userId, role) {
@@ -7669,6 +7673,12 @@ app.post('/api/auth/check-email', async (req, res) => {
           message: 'Invalid authentication token.',
         });
       }
+      if (!hasCurrentAuthVersion(appToken, authenticatedUser)) {
+        return res.status(401).json({
+          authorized: false,
+          message: 'Invalid authentication token.',
+        });
+      }
       authorizedRecord = {
         role: normalizeRole(authenticatedUser.role),
         record: authenticatedUser,
@@ -7708,16 +7718,15 @@ app.post('/api/auth/check-email', async (req, res) => {
     }
 
     const role = normalizeRole(authorizedRecord.role || authenticatedUser.role);
-    const token = signAuthPayload({
-      userId: String(authenticatedUser.userId || authenticatedUser.userID || ''),
-      role,
-      exp: Math.floor(Date.now() / 1000) + (8 * 60 * 60),
-    });
+    const token = signAuthPayload(
+      createAuthTokenPayload(authenticatedUser, role),
+    );
 
     return res.status(200).json({
       authorized: true,
       role,
       email: authorizedRecord.record.email,
+      mustChangePassword: authenticatedUser.mustChangePassword === true,
       token,
     });
   } catch (error) {
@@ -7751,11 +7760,9 @@ app.post('/api/login', async (req, res) => {
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).json({ message: 'Invalid email or password' });
 
-    const token = signAuthPayload({
-      userId: user.userId,
-      role: normalizeRole(user.role),
-      exp: Math.floor(Date.now() / 1000) + (8 * 60 * 60),
-    });
+    const token = signAuthPayload(
+      createAuthTokenPayload(user, normalizeRole(user.role)),
+    );
     return res.json({ success: true, token, user: sanitizeUserForResponse(user) });
   } catch (error) {
     console.error(
